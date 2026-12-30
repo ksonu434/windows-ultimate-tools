@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>YouTube Embed Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background-color: rgba(30, 41, 59, 0.92);
+      border: 1px solid #334155;
+      padding: 22px;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .yt-link {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background-color: #ef4444;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .yt-link:hover {
+      background-color: #dc2626;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    textarea {
+      flex: 1;
+      min-width: 240px;
+      min-height: 78px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: 2px solid #3b82f6;
+      border-color: transparent;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 150px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #pasteBtn {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    #loadBtn {
+      background-color: #10b981;
+      color: #052e16;
+    }
+
+    #clearBtn {
+      background-color: #334155;
+      color: #e2e8f0;
+    }
+
+    .status {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      min-height: 1.2em;
+    }
+
+    .status.error {
+      color: #fca5a5;
+    }
+
+    .status.ok {
+      color: #86efac;
+    }
+
+    .video-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background-color: #000;
+    }
+
+    .video-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 id="videoTitle">Aditya Ranjan Sir VOD Batch 🔥 | Lifetime Access सिर्फ ₹1 में 😱 | Vidyagram Team | Aditya Sir</h1>
+      <a
+        id="watchLink"
+        class="yt-link"
+        href="https://youtube.com"
+        target="_blank"
+        rel="noopener noreferrer">
+        Watch on YouTube
+      </a>
+    </div>
+
+    <div class="controls">
+      <textarea id="embedInput" placeholder="Yahan YouTube <iframe> embed code paste karein..."></textarea>
+      <div class="buttons">
+        <button id="pasteBtn" type="button">Paste Embed Code</button>
+        <button id="loadBtn" type="button">Load Video</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <p class="status" id="status"></p>
+
+    <div class="video-box" id="videoBox">
+      <iframe
+        src="https://youtube.com"
+        title="Aditya Ranjan Sir VOD Batch 🔥 | Lifetime Access सिर्फ ₹1 में 😱 | Vidyagram Team | Aditya Sir"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <script>
+    const embedInput = document.getElementById("embedInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const loadBtn = document.getElementById("loadBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const videoBox = document.getElementById("videoBox");
+    const videoTitle = document.getElementById("videoTitle");
+    const watchLink = document.getElementById("watchLink");
+    const statusText = document.getElementById("status");
+
+    const allowedHosts = new Set([
+      "https://youtube.com",
+      "youtube.com",
+      "https://youtube-nocookie.com",
+      "youtube-nocookie.com"
+    ]);
+
+    function setStatus(message, type = "") {
+      statusText.textContent = message;
+      statusText.className = type ? `status ${type}` : "status";
+    }
+
+    function applyEmbed(rawHtml) {
+      const trimmed = rawHtml.trim();
+      if (!trimmed) {
+        setStatus("Pehle <iframe> embed code paste karein.", "error");
+        return;
+      }
+
+      const doc = new DOMParser().parseFromString(trimmed, "text/html");
+      const pastedIframe = doc.querySelector("iframe");
+
+      if (!pastedIframe) {
+        setStatus("Valid <iframe> embed code nahi mila.", "error");
+        return;
+      }
+
+      const rawSrc = (pastedIframe.getAttribute("src") || "").trim();
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(rawSrc);
+      } catch {
+        setStatus("Embed code mein valid src URL nahi hai.", "error");
+        return;
+      }
+
+      if (
+        parsedUrl.protocol !== "https:" ||
+        !allowedHosts.has(parsedUrl.hostname) ||
+        !parsedUrl.pathname.startsWith("/embed/")
+      ) {
+        setStatus("Sirf valid YouTube https embed link hi load hoga.", "error");
+        return;
+      }
+
+      const videoId = parsedUrl.pathname.replace("/embed/", "").split("/")[0];
+      if (!videoId) {
+        setStatus("Embed link mein YouTube video ID nahi mili.", "error");
+        return;
+      }
+
+      const safeIframe = document.createElement("iframe");
+      safeIframe.src = parsedUrl.href;
+      safeIframe.title = pastedIframe.getAttribute("title") || "YouTube Video Player";
+      safeIframe.setAttribute(
+        "allow",
+        pastedIframe.getAttribute("allow") ||
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      );
+      safeIframe.setAttribute(
+        "referrerpolicy",
+        pastedIframe.getAttribute("referrerpolicy") || "strict-origin-when-cross-origin"
+      );
+      safeIframe.allowFullscreen = true;
+
+      videoBox.replaceChildren(safeIframe);
+      videoTitle.textContent = safeIframe.title;
+      watchLink.href = `https://youtube.com{encodeURIComponent(videoId)}`;
+      setStatus("Video load ho gaya.", "ok");
+    }
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        embedInput.value = text;
+        applyEmbed(text);
+      } catch {
+        embedInput.focus();
+        setStatus("Clipboard permission nahi mili—box mein Ctrl+V karke Load Video dabayein.", "error");
+      }
+    });
+
+    loadBtn.addEventListener("click", () => {
+      applyEmbed(embedInput.value);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      embedInput.value = "";
+      embedInput.focus();
+      setStatus("Box clear ho gaya.");
+    });
+  </script>
+</body>
+</html>
